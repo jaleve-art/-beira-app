@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Beira Trucker's Companion</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f0f2f5; margin: 0; padding: 0; display: flex; justify-content: center; }
+        .phone-wrapper { width: 100%; max-width: 420px; min-height: 100vh; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+        .screen { display: none; flex-direction: column; align-items: center; padding: 20px; box-sizing: border-box; width: 100%; flex-grow: 1; }
+        .screen.active { display: flex; }
+        .header { width: 100%; text-align: center; margin-bottom: 30px; }
+        .logo { font-size: 24px; font-weight: bold; color: #00529B; }
+        h1, h2 { margin: 10px 0; color: #1c1e21; }
+        p { color: #606770; text-align: center; }
+        .button, button { width: 90%; padding: 15px; font-size: 18px; font-weight: bold; color: #fff; background-color: #007BFF; border: none; border-radius: 8px; cursor: pointer; text-align: center; margin-top: 20px; text-decoration: none; }
+        .button:disabled { background-color: #a0a0a0; cursor: not-allowed; }
+        .button-secondary { background-color: #e4e6eb; color: #1c1e21; }
+        .form-step { width: 100%; margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #606770; }
+        input[type="text"], input[type="tel"], select { width: 100%; padding: 12px; border: 1px solid #dddfe2; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .feedback { display: none; padding: 15px; margin-top: 20px; border-radius: 8px; text-align: center; }
+        .feedback.success { display: block; background-color: #d4edda; color: #155724; }
+        .feedback.error { display: block; background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="phone-wrapper">
+        <div class="screen active" id="welcome">
+            <div class="header" style="margin-top: 100px;">
+                <div class="logo">🚚 Beira Trucker's Companion</div>
+                <h1 style="margin-top: 40px;">Tired of waiting?</h1>
+                <p>Take control of your journey. Join the virtual queue now.</p>
+            </div>
+            <a href="#" class="button" onclick="showScreen('registration1')">JOIN THE QUEUE</a>
+        </div>
+        <div class="screen" id="registration1">
+            <h1>Step 1 of 4: Driver & Vehicle</h1>
+            <div class="form-step"><label for="driverName">Your Full Name</label><input type="text" id="driverName" placeholder="e.g., João Silva"></div>
+            <div class="form-step"><label for="horseReg">Horse (Truck) Registration</label><input type="text" id="horseReg" placeholder="e.g., AX 12 YZ GP"></div>
+            <div class="form-step"><label for="trailerReg">Trailer Registration</label><input type="text" id="trailerReg" placeholder="e.g., BY 34 RW GP"></div>
+            <a href="#" class="button" onclick="showScreen('registration2')">NEXT</a>
+        </div>
+        <div class="screen" id="registration2">
+            <h1>Step 2 of 4: Company & Cargo</h1>
+            <div class="form-step"><label for="transporter">Transporter Name</label><input type="text" id="transporter" placeholder="e.g., ABC Transport"></div>
+            <div class="form-step"><label for="commodity">Commodity</label><select id="commodity"><option>General Cargo</option><option>Container</option><option>Lithium</option><option>Chrome</option><option>Fuel</option><option>Other</option></select></div>
+            <a href="#" class="button" onclick="showScreen('registration3')">NEXT</a>
+        </div>
+        <div class="screen" id="registration3">
+            <h1>Step 3 of 4: Agent & Booking</h1>
+            <div class="form-step"><label for="agent">Your Agent in Beira</label><select id="agent"><option>Agentes de Frete Lda</option><option>Centro de Despachos Aduaneiros, C.D.A.</option><option>Mozport Limitada</option><option>Ramas Moving & Logistics</option><option>Manica Freight Services</option></select></div>
+            <div class="form-step"><label for="bookingRef">Booking Reference</label><input type="text" id="bookingRef" placeholder="e.g., XYZ123"></div>
+            <a href="#" class="button" onclick="showScreen('registration4')">NEXT</a>
+        </div>
+        <div class="screen" id="registration4">
+            <h1>Step 4 of 4: Your Contact Numbers</h1>
+            <div class="form-step"><label for="mozNumber">Your Mozambican SIM</label><input type="tel" id="mozNumber" placeholder="e.g., 84 xxx xxxx"></div>
+            <div class="form-step"><label for="zimNumber">Your Zimbabwean SIM</label><input type="tel" id="zimNumber" placeholder="e.g., 077 xxx xxxx"></div>
+            <button id="submitBtn" class="button" onclick="submitData()">✓ COMPLETE & JOIN QUEUE</button>
+            <div id="feedbackMessage" class="feedback"></div>
+        </div>
+        <div class="screen" id="thankYou">
+            <div class="header" style="margin-top: 100px;">
+                <h1 class="status-green">Thank You!</h1>
+                <p>Your information has been submitted. You are now in the virtual queue. We will be in touch with updates.</p>
+                <p style="font-size:14px; color: #606770;">Your Queue Number is: <strong id="queueId"></strong></p>
+            </div>
+        </div>
+    </div>
+    <script>
+        const SUPABASE_URL = 'https://ujfmgiznptizhzlwqjcs.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_DjIIu8pOLKYaOEkfhAVkWA_K1X5aNSd';
+        function showScreen(screenId ) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+        async function submitData() {
+            const submitBtn = document.getElementById('submitBtn');
+            const feedback = document.getElementById('feedbackMessage');
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'Submitting...';
+            feedback.style.display = 'none';
+            const tripData = {
+                driver_name: document.getElementById('driverName').value,
+                horse_reg: document.getElementById('horseReg').value,
+                trailer_reg: document.getElementById('trailerReg').value,
+                transporter_name: document.getElementById('transporter').value,
+                commodity: document.getElementById('commodity').value,
+                agent_beira: document.getElementById('agent').value,
+                booking_ref: document.getElementById('bookingRef').value,
+                moz_contact: document.getElementById('mozNumber').value,
+                zim_contact: document.getElementById('zimNumber').value,
+                status: 'pending_verification'
+            };
+            if (!tripData.driver_name || !tripData.horse_reg) {
+                feedback.innerText = 'Please fill in at least your name and truck registration.';
+                feedback.className = 'feedback error';
+                submitBtn.disabled = false;
+                submitBtn.innerText = '✓ COMPLETE & JOIN QUEUE';
+                return;
+            }
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/trips`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=representation'
+                    },
+                    body: JSON.stringify(tripData)
+                });
+                if (!response.ok) { throw new Error(`Network response was not ok. Status: ${response.status}`); }
+                const result = await response.json();
+                const newId = result[0].id;
+                document.getElementById('queueId').innerText = `#${newId}`;
+                showScreen('thankYou');
+            } catch (error) {
+                console.error('Submission Error:', error);
+                feedback.innerText = 'Submission failed. Please check your internet connection and try again.';
+                feedback.className = 'feedback error';
+                submitBtn.disabled = false;
+                submitBtn.innerText = '✓ COMPLETE & JOIN QUEUE';
+            }
+        }
+    </script>
+</body>
+</html>
